@@ -74,11 +74,19 @@ Create (ages 3–99)
 ## Phase 3 — Quality & ship
 - [x] Browser verification: all 37 games opened in a real browser with zero runtime errors; phone-size visual check of the new games
 - [x] Unit tests for new game logic (2048, tic-tac-toe AI, sudoku uniqueness, hanoi, lights-out, snake, etc.) — 201 tests green
-- [ ] Android debug APK build instructions + verified `cap sync`
+- [x] Android debug APK built locally (JDK 21 + SDK in D:Venu	ools) and installed on a real tablet
 - [ ] iOS: project generated; needs a Mac + Xcode to archive (documented in README)
 - [x] README with run/build/deploy for Web (static host), Android, iOS
 - [x] GitHub Actions CI: web + Android debug APK + iOS simulator build (no local JDK/Android SDK on this PC)
 - [ ] Put the project under git and push to a private remote (ask owner) so this never gets lost again
+
+## Phase 4 — Tablet feedback (2026-11-30)
+- [x] No sound on Android: shared audio engine (src/lib/audio.js) unlocks on first touchend/click, and queues sounds until the context is running (touchstart cannot unlock WebView audio)
+- [x] Voice on Android: native Text-to-Speech plugin (WebView has no speechSynthesis); the 3 games that called speechSynthesis directly now use speak()
+- [x] Piano rebuilt as a real two-octave piano (white + black keys, wooden body, multi-touch, glide, piano-like tone) instead of 8 full-screen colour bars
+- [x] Maze: draw a path with a finger/mouse; the walker follows the shortest open route (walls still block); arrows kept
+- [x] Layout sweep of all 37 games at tablet landscape + portrait: no clipping found
+- [ ] More tablet bugs: waiting on the owner to list games with issues
 
 ## Decisions log
 | Date | Decision | Why |
@@ -87,6 +95,7 @@ Create (ages 3–99)
 | 2026-11-29 | Games stay framework-free DOM plugins | Portable, tiny chunks, lazy-loaded; matches the 14 recovered games |
 | 2026-11-29 | Drop Supabase, add backup codes | Cloud sync was never configured; offline-first and no account is safer for kids |
 | 2026-11-29 | Zero analytics | Kids' app: ad-free, tracker-free |
+| 2026-11-30 | Native TTS via @capacitor-community/text-to-speech 6.1 (not 8.x) | v8 needs Capacitor 8; v6.1 supports Capacitor 7 |
 
 ## QA log
 - 2026-11-29: Found + fixed stale service-worker bug (old page lost its game chunks after a redeploy) → pages are network-first and the app reloads once when a new worker takes over. Verified across two simulated redeploys.

@@ -4,61 +4,19 @@
 // instance: init({host, container}), mount(), update?(dtMs), destroy()
 import { mulberry32, hashString } from './rng.js';
 import { settings } from './settings.svelte.js';
+import { playTone, playMelody, playPiano } from './audio.js';
 
 export function createHost(opts) {
   const disposers = [];
-  let ctx = null;
   const random = mulberry32(opts.seed ?? hashString(opts.gameId + ':' + Date.now()));
 
-  function audioCtx() {
-    try {
-      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      return ctx;
-    } catch {
-      return null;
-    }
-  }
-
-  function tone(freq, ms, type = 'sine', gain = 0.25) {
-    if (!settings.sound) return;
-    const a = audioCtx();
-    if (!a) return;
-    const osc = a.createOscillator();
-    const g = a.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(gain, a.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + ms / 1000);
-    osc.connect(g);
-    g.connect(a.destination);
-    osc.start();
-    osc.stop(a.currentTime + ms / 1000);
-  }
-
-  function melody(notes, type = 'triangle') {
-    if (!settings.sound) return;
-    const a = audioCtx();
-    if (!a) return;
-    let t = a.currentTime;
-    for (const [freq, dur] of notes) {
-      const osc = a.createOscillator();
-      const g = a.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.25, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      osc.connect(g);
-      g.connect(a.destination);
-      osc.start(t);
-      osc.stop(t + dur);
-      t += dur;
-    }
-  }
+  const tone = (freq, ms, type = 'sine', gain = 0.25) => settings.sound && playTone(freq, ms, type, gain);
+  const melody = (notes, type = 'triangle') => settings.sound && playMelody(notes, type);
 
   const host = {
     audio: {
       tone: (f, ms) => tone(f, ms),
+      piano: (f, ms) => settings.sound && playPiano(f, ms),
       sequence: (notes) => melody(notes),
       pop: () => tone(660, 120, 'triangle', 0.3),
       match: () => melody([[659, 0.1], [880, 0.14]]),
@@ -116,8 +74,6 @@ export function createHost(opts) {
         /* ignore */
       }
     }
-    ctx?.close().catch(() => {});
-    ctx = null;
   }
 
   return { host, dispose };

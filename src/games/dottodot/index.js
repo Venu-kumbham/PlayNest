@@ -1,5 +1,6 @@
 // Recovered from PlayNest-debug.apk (formatted). Logic is original; see PROGRESS.md.
 import manifest from './manifest.js';
+import { speak, stopSpeaking } from '../../lib/ui.js';
 var t = [
     {
       name: `a star`,
@@ -195,13 +196,7 @@ var t = [
             [{ transform: `scale(1)` }, { transform: `scale(1.6)` }, { transform: `scale(1)` }],
             { duration: 600, iterations: 3 },
           ));
-        try {
-          if (window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-            let e = new SpeechSynthesisUtterance(`Tap number ${this.logic.next}`);
-            ((e.rate = 0.95), (e.pitch = 1.2), window.speechSynthesis.speak(e));
-          }
-        } catch {}
+        speak(`Tap number ${this.logic.next}`);
       }
     }
     drawLine(e, t) {

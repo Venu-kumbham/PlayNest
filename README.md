@@ -5,6 +5,19 @@ Svelte 5 + Vite + Capacitor. Works fully offline. No accounts, no network calls,
 
 > This project was rebuilt from `PlayNest-debug.apk` after the original source was lost — see `PROGRESS.md`.
 
+## Quick start (Windows: just double-click)
+| File | What it does |
+|------|--------------|
+| `play.bat` | Builds the app and opens it in your browser at http://localhost:4173 |
+| `play-on-phone.bat` | Same, but shows an address to open on a phone/tablet on your Wi-Fi |
+| `dev.bat` | Developer mode with live reload (http://localhost:5173) |
+| `test.bat` | Runs all game tests |
+| `android.bat` | Builds and opens Android Studio (needs Android Studio installed) |
+| `play.sh` | Mac/Linux version of `play.bat` |
+
+From a terminal: `npm run play` and `npm run play:phone`.
+Over plain http on a phone the games work, but "Install to home screen" and offline mode need https (deploy to a real host, see Web / PWA below).
+
 ## Run it
 ```bash
 npm install

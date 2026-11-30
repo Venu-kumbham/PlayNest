@@ -1,5 +1,6 @@
 // Recovered from PlayNest-debug.apk (formatted). Logic is original; see PROGRESS.md.
 import manifest from './manifest.js';
+import { speak, stopSpeaking } from '../../lib/ui.js';
 var t = `ABCDEFGHIJKLMNOPQRSTUVWXYZ`.split(``);
 function n(e, t) {
   for (let n = e.length - 1; n > 0; n--) {
@@ -57,15 +58,7 @@ var r = class {
       this.logic = new r(() => this.host.session.random(), n);
     }
     say(e) {
-      try {
-        if (window.speechSynthesis) {
-          let t = new SpeechSynthesisUtterance(e);
-          ((t.rate = 0.85),
-            (t.pitch = 1.3),
-            window.speechSynthesis.cancel(),
-            window.speechSynthesis.speak(t));
-        }
-      } catch {}
+      speak(e, { rate: 0.85, pitch: 1.3 });
     }
     mount() {
       this.container.innerHTML = ``;
@@ -83,9 +76,7 @@ var r = class {
         }),
         this.host.session.registerDisposer(() => {
           (this.timers.forEach(clearTimeout), document.removeEventListener(`keydown`, this.onKeyDown));
-          try {
-            window.speechSynthesis?.cancel();
-          } catch {}
+          stopSpeaking();
         }),
         this.newRound(!0));
     }
@@ -146,9 +137,7 @@ var r = class {
       (this.timers.forEach(clearTimeout),
         (this.timers = []),
         document.removeEventListener(`keydown`, this.onKeyDown));
-      try {
-        window.speechSynthesis?.cancel();
-      } catch {}
+      stopSpeaking();
       this.container.innerHTML = ``;
     }
   },

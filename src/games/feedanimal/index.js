@@ -1,5 +1,6 @@
 // Recovered from PlayNest-debug.apk (formatted). Logic is original; see PROGRESS.md.
 import manifest from './manifest.js';
+import { speak, stopSpeaking } from '../../lib/ui.js';
 var t = [
     { animal: `🐶`, food: `🦴`, name: `dog` },
     { animal: `🐱`, food: `🐟`, name: `cat` },
@@ -51,13 +52,7 @@ function r(e) {
   );
 }
 function i(e) {
-  try {
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      let t = new SpeechSynthesisUtterance(e);
-      ((t.rate = 0.95), (t.pitch = 1.2), window.speechSynthesis.speak(t));
-    }
-  } catch {}
+  speak(e);
 }
 var a = class {
     manifest = manifest;

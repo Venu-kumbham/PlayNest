@@ -10,6 +10,6 @@ export default {
     "music",
     "free-play"
   ],
-  "instructions": "Tap the colorful keys to play music. Make your own happy song!",
+  "instructions": "Tap the piano keys to play music. Try the black keys too! Slide your finger to glide.",
   "order": 11
 };

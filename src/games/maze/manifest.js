@@ -15,6 +15,6 @@ export default {
     3,
     5
   ],
-  "instructions": "Find your way through the maze! Move the child to the flag using the arrow keys or the arrow buttons.",
+  "instructions": "Draw a path with your finger from the child to the flag. Walls can not be crossed. You can also use the arrows.",
   "order": 7
 };
