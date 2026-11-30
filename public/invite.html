@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>PlayNest Invite</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="PlayNest – come play and tell us what you think">
+<meta property="og:description" content="37 free, ad-free games for kids and grown-ups. Works on any device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+  /* Layout: soft pastel poster. Headline + actions left, QR card right; steps and feedback below. */
+  :root {
+    --bg: #fff6ef;
+    --bg2: #ffe6ee;
+    --card: #ffffff;
+    --fg: #3a2e4f;
+    --muted: #6f6485;
+    --line: #eadff0;
+    --accent: #ff5d8f;
+    --accent-ink: #ffffff;
+    --sky: #4dabf7;
+    --sun: #ffc83d;
+    --mint: #3ec28f;
+    --display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+    --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1d1730; --bg2: #2a1c3c; --card: #2a2340; --fg: #f4eefc; --muted: #b9acd1; --line: #3d3358;
+      --accent: #ff7aa5; --accent-ink: #2a1030; --sky: #74c0fc; --sun: #ffd45e; --mint: #5fd8a9;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1d1730; --bg2: #2a1c3c; --card: #2a2340; --fg: #f4eefc; --muted: #b9acd1; --line: #3d3358;
+    --accent: #ff7aa5; --accent-ink: #2a1030; --sky: #74c0fc; --sun: #ffd45e; --mint: #5fd8a9;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: #fff6ef; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 85% -10%, var(--bg2), transparent 60%), var(--bg);
+    color: var(--fg);
+    font: 400 1.0625rem/1.55 var(--body);
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 56px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.1; }
+  p { margin: 0; }
+
+  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; }
+  .eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: var(--accent); }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); margin-top: 8px; }
+  h1 span { color: var(--accent); }
+  .lead { margin-top: 14px; font-size: 1.2rem; color: var(--muted); max-width: 34ch; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
+  .facts li { background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: .95rem; }
+  .facts li:nth-child(1) { border-color: var(--accent); }
+  .facts li:nth-child(2) { border-color: var(--sky); }
+  .facts li:nth-child(3) { border-color: var(--mint); }
+  .facts li:nth-child(4) { border-color: var(--sun); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .btn { font: 700 1.05rem var(--body); border: 0; border-radius: 16px; padding: 14px 22px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 0 rgba(0,0,0,.16); }
+  .btn.ghost { background: var(--card); color: var(--fg); border: 2px solid var(--line); }
+  .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+  .btn:active { transform: translateY(2px); }
+
+  .qrcard { background: var(--card); border: 2px solid var(--line); border-radius: 28px; padding: 22px; text-align: center; box-shadow: 0 18px 40px rgba(120, 70, 140, .16); justify-self: center; width: min(100%, 360px); }
+  .qrbox { background: #fff; border-radius: 20px; overflow: hidden; aspect-ratio: 1; display: grid; place-items: center; }
+  .qrbox img { display: block; width: 100%; height: auto; image-rendering: pixelated; transform: scale(1.42); }
+  .qrcard h2 { font-size: 1.5rem; margin-top: 16px; }
+  .qrcard p { color: var(--muted); font-size: .98rem; margin-top: 4px; }
+  .url { margin-top: 12px; font: 700 .85rem/1.3 var(--body); color: var(--fg); background: var(--bg); border-radius: 10px; padding: 8px 10px; overflow-wrap: anywhere; user-select: all; }
+
+  .panel { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 30px); }
+  .panel h2 { font-size: 1.6rem; }
+  .panel > p.sub { color: var(--muted); margin-top: 6px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .step { background: var(--bg); border-radius: 18px; padding: 16px 18px; min-width: 0; }
+  .step h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .step ol { margin: 0; padding-left: 1.2em; color: var(--muted); }
+  .step li + li { margin-top: 3px; }
+
+  .try { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .tile { border-radius: 18px; padding: 16px 18px; min-width: 0; border: 2px solid var(--line); background: var(--bg); }
+  .tile b { font-family: var(--display); font-size: 1.1rem; display: block; margin-bottom: 4px; }
+  .tile span { color: var(--muted); font-size: .98rem; }
+  .tile.a { border-color: var(--accent); } .tile.b { border-color: var(--sky); } .tile.c { border-color: var(--mint); }
+
+  .ask { margin: 18px 0 0; padding-left: 1.2em; }
+  .ask li + li { margin-top: 5px; }
+  .fb { margin-top: 18px; display: grid; gap: 10px; }
+  textarea { width: 100%; min-height: 190px; resize: vertical; font: 600 .98rem/1.5 var(--body); color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { color: var(--muted); font-size: .95rem; }
+  .ok { color: var(--mint); font-weight: 700; }
+  footer { text-align: center; color: var(--muted); font-size: .95rem; }
+  footer a { color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .lead { margin-inline: auto; }
+    .facts, .actions { justify-content: center; }
+    .cols, .try { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .qrcard { animation: float 5s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-6px); } }
+  }
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">You're invited to test</div>
+      <h1>Play<span>Nest</span></h1>
+      <p class="lead">A calm, ad-free game hub for kids and grown-ups. Come play and tell us what you think.</p>
+      <ul class="facts">
+        <li>37 games</li>
+        <li>No ads</li>
+        <li>No sign-up</li>
+        <li>Works offline</li>
+      </ul>
+      <div class="actions">
+        <a class="btn primary" href="https://venu-kumbham.github.io/PlayNest/" target="_blank" rel="noopener">Play now</a>
+        <button class="btn ghost" id="copyLink" type="button">Copy link</button>
+      </div>
+    </div>
+    <div class="qrcard">
+      <div class="qrbox"><img alt="QR code that opens PlayNest" src="data:image/png;base64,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" width="170" height="170"></div>
+      <h2>Scan to play</h2>
+      <p>Point your phone or tablet camera here.</p>
+      <div class="url">venu-kumbham.github.io/PlayNest</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Get it on your device</h2>
+    <p class="sub">It runs in the browser, so there is nothing to download. Adding it to your home screen makes it feel like an app.</p>
+    <div class="cols">
+      <div class="step">
+        <h3>iPhone and iPad</h3>
+        <ol>
+          <li>Open the link in Safari.</li>
+          <li>Tap the Share button.</li>
+          <li>Choose Add to Home Screen.</li>
+        </ol>
+      </div>
+      <div class="step">
+        <h3>Android</h3>
+        <ol>
+          <li>Open the link in Chrome.</li>
+          <li>Tap the three-dot menu.</li>
+          <li>Choose Install app or Add to Home screen.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Worth trying first</h2>
+    <div class="try">
+      <div class="tile a"><b>Piano</b><span>A real two-octave keyboard. Slide your finger across the keys.</span></div>
+      <div class="tile b"><b>Maze</b><span>Draw a path with your finger and the explorer follows it.</span></div>
+      <div class="tile c"><b>Sudoku, 2048, Hanoi</b><span>Brain games that start easy and get harder with age.</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Tell us what you think</h2>
+    <p class="sub">Two minutes is plenty. Copy this note, fill in what you can, and send it back to whoever shared the link.</p>
+    <ul class="ask">
+      <li>Which games did you or your child enjoy most?</li>
+      <li>Was anything confusing, too hard, too easy or broken?</li>
+      <li>Did the sound and the voice work on your device?</li>
+      <li>What game or feature should we add next?</li>
+    </ul>
+    <div class="fb">
+      <textarea id="tpl" aria-label="Feedback note" spellcheck="false">PlayNest feedback
+
+Device (for example iPad, Android phone, laptop):
+Browser:
+Child's age (optional):
+
+Favourite games:
+
+Things that were confusing, broken or too hard or easy:
+
+What I would add next:
+
+Rating out of 5:</textarea>
+      <div class="row">
+        <button class="btn primary" id="copyTpl" type="button">Copy feedback note</button>
+        <a class="btn ghost" href="https://github.com/Venu-kumbham/PlayNest/issues/new" target="_blank" rel="noopener">Report on GitHub</a>
+        <span class="ok" id="msg" role="status" hidden>Copied</span>
+      </div>
+      <p class="note">The GitHub option needs a free GitHub account. Everyone else can just reply with the copied note.</p>
+    </div>
+  </section>
+
+  <footer>PlayNest keeps everything on your own device. Nothing is tracked and nothing is uploaded. <a href="https://github.com/Venu-kumbham/PlayNest" target="_blank" rel="noopener">See the code</a></footer>
+</main>
+
+<script>
+  (function () {
+    var msg = document.getElementById('msg');
+    function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(function () { msg.hidden = true; }, 2200); }
+    function copy(text, ta) {
+      function fallback() { if (ta) { ta.focus(); ta.select(); } flash('Select and copy'); }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { flash('Copied'); }, fallback);
+        else fallback();
+      } catch (e) { fallback(); }
+    }
+    document.getElementById('copyLink').addEventListener('click', function () { copy('https://venu-kumbham.github.io/PlayNest/'); });
+    var tpl = document.getElementById('tpl');
+    document.getElementById('copyTpl').addEventListener('click', function () { copy(tpl.value, tpl); });
+  })();
+</script>
+</body>
+</html>
