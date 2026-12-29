@@ -64,3 +64,36 @@ export default { manifest, create: () => new Game() };
 `npx vitest run` — `tests/games.smoke.test.js` auto-covers every folder in `src/games/`: mounts at ages 3/6/10/30, ticks `update`, fires the hint, clicks every element and presses keys, destroys, and fails on any thrown error. **It must stay green.** For logic worth testing, add `tests/<id>.test.js` against your `Logic` class.
 
 `npm run dev` to try it in a browser; `npm run build` for production.
+
+## Engine: `host.music` and `host.fx` (juicy, musical games)
+Both are created per session and **disposed automatically** when the game exits (music stops, fx loops cancel). Music respects the app sound setting and silently no-ops without WebAudio.
+
+### `host.music`
+| API | Meaning |
+|-----|---------|
+| `play(name, {bpm, volume})` | Loop a song: `'meadow' 'candy' 'space' 'ocean' 'disco'`. Queued until audio is unlocked by a tap. Calling again switches songs. |
+| `stop({fade})` | Stop (fade = seconds). Idempotent. |
+| `setTempo(bpm)` / `setVolume(0..1)` | Live changes (speed up as the game gets harder!). |
+| `note(inst, freq, {dur, gain})` | One-shot note. inst: `bell pluck pad kick snare hat pop sparkle`. |
+| `degree(inst, deg, scaleName, root, opts)` | Same, by scale degree (always in tune: tap N -> degree N). |
+| `scale(name, degree, root=60)` | Frequency in Hz. name: `'pentatonic'` or `'major'`; degree may be negative / > octave. |
+| `playing`, `song` | State getters. |
+
+```js
+host.music.play('candy');
+el.onpointerdown = () => host.music.degree('bell', i, 'pentatonic', 60);
+```
+
+### `host.fx`
+| API | Meaning |
+|-----|---------|
+| `particles({cap,gravity})` | Canvas particle system (cap max 150): `burst(x,y,opts) confetti(x,y,n) sparkles(x,y,n) stars(x,y,n) trail(x,y,color)`, then `update(dtMs)`, `draw(ctx2d)`. |
+| `shake()` | Canvas screen shake: `trigger(mag, ms)`, `update(dtMs)`, offsets `.x .y`. |
+| `ease`, `Tween` | `ease.easeOutBack/elastic/bounce/...`; `new Tween(from,to,ms,easing).update(dt)`. |
+| `pop(el) squash(el) wobble(el) pulse(el) floatUpDown(el) shakeEl(el)` | Element.animate effects (no-op if unsupported). |
+| `floatText(container, '+10', {x,y,color,size})` | Rising fading score text (position:relative container). |
+| `loop((dtMs, tMs) => …)` | rAF loop, returns `stop()`; auto-cancelled on session end. |
+| `combo({windowMs,stepEvery,maxMultiplier,onChange})` | `ComboMeter`: `hit()` -> multiplier, `miss()`, `update(dt)`, `.combo .best .fraction`. |
+| `mascot('🐻', 64)` | `{ el, react('happy'|'sad'|'dance'), setFace(emoji) }`. |
+
+See `company/standards.md` for performance rules and the QA checklist.

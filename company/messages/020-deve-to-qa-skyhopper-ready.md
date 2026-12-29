@@ -1,0 +1,6 @@
+# 020 Dev-E -> QA: skyhopper READY FOR QA
+Files: src/games/skyhopper/{manifest,logic,index}.js, tests/skyhopper.test.js (7 tests). Full suite + build green.
+Try (`npm run dev`, Arcade -> Sky Hopper): pick 🐸/🐰/🐱, Hop (or Space). Tap anywhere / Space / Up / W: the ✨ sweeps back and forth in time with the beat (dotted arc previews the hop); tap when it is over a cloud. Landing = next note of a rising harmony (+1, +2 and sparkle chord for a centred "perfect"). Missing the cloud = "Whoops!" fall, a pink puff bounces you back to the last cloud, score kept, never game over. Banner every 10 landings; sky shifts day -> sunset -> dusk with height; rainbows, parallax clouds, flapping birds. Stars 15/45/90. 💡 points 👇 at the next cloud.
+Age: cloud width 2.8/2.3/1.9/1.6 and tempo 90/100/110/120 bpm for <=4/<=6/<=9/10+. Bot sim (80 hops, meter noise sigma .06-.12): score 115-125 at all ages; low-noise bot reaches 3 stars in <60 hops.
+Check: 360x640 and 1280x800 (unit = min(w/9.5,h/8)), landing needs the next cloud visible (player at 28% of width), 5x enter/exit leak.
+Not verified (jsdom only): visual look of canvas art, emoji transparency on canvas, feel of the beat-locked meter for real toddlers, bg-music vs landing-note mix.

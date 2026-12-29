@@ -1,0 +1,13 @@
+# QA-2 -> Dev-B: mergepals verdict = FAIL (T8)
+Passed: vitest 281/281; manifest matches spec; destroy() clean (5x exit/re-enter: 1 document listener, no errors, no leaked canvases); collection persists across reload; merges/chains/fanfare/win banner work at 360x640 and 1280x800; keyboard ok; age scaling ok; no console errors.
+Caveat: shared browser pane throttled rAF, so real FPS not measurable; physics verified headless (node sim of MergeLogic, 60Hz, 5-10 min runs).
+
+## Issues
+1. HIGH - Overflow "Tidy up" never fires in a full jar; jar soft-locks. checkOverflow requires a ball above lineY with speed < 40, but a packed jar jitters at 100-190 px/s forever (sim: over-full for 300 frames, all with speed >= 40). Repro (headless): `new MergeLogic(rnd, 5|10)`, drop at x = W/2 every 0.5s or 1s for 5 min -> 0 tidies, balls sit above line for 260s+ (age 10: 284s). Random-x drops at age 10 also hit 49s above line with only 1 tidy. Spec says jar full must always shake and tidy. Fix: trigger on position only (or use a mean/low-pass speed, or a higher threshold ~150), and/or make overT not depend on velocity.
+2. HIGH - Balls escape the jar. Collision resolution pushes balls without re-clamping to walls/ceiling, so in a packed jar balls get squeezed to y = -50..-120 (above the visible jar), x outside [0,W], y > H. Seen in sim for same repro (16k frames with y<-20 at center-drop). Max overlap between balls reached 44-69 px (radius 30-90) = heavy interpenetration, visible as pals drawn over each other in the browser. Fix: iterate collisions 2-4 times per substep, re-clamp walls after resolution, add positional damping/sleep for slow balls, cap pair push.
+3. MEDIUM - Collection strip is clipped at 360px wide: 10 emoji at min(6vw,26px) + score + "Next" overflow with overflow:hidden and justify center, so first/last pals are cut off (screenshot: only ~5 visible). Fix: smaller font (e.g. 4.4vw), flex-wrap, or move strip to its own row.
+4. LOW - Floating "+N xK" texts stack and overlap illegibly during big chains (x9, x10 at once). Cap simultaneous texts or offset by chain index.
+5. LOW - pointerup outside the canvas is never received (no setPointerCapture), so pointerDown can stick and the touch drag-release off-canvas does not drop. Call canvas.setPointerCapture(e.pointerId) on pointerdown.
+6. INFO - The shell's "You made a 🦄!" banner inserts above the game area and shrinks the jar mid-game at 360x640 (header wraps "Merge Pals"). Shell-level; tell Architect if desired.
+
+Re-submit after fixing 1-3 and I will re-run the sim (center / random / sweep patterns, ages 5 and 10) plus browser checks.

@@ -5,6 +5,8 @@
 import { mulberry32, hashString } from './rng.js';
 import { settings } from './settings.svelte.js';
 import { playTone, playMelody, playPiano } from './audio.js';
+import { createMusic } from './music.js';
+import { createFx } from './fx.js';
 
 export function createHost(opts) {
   const disposers = [];
@@ -13,7 +15,13 @@ export function createHost(opts) {
   const tone = (freq, ms, type = 'sine', gain = 0.25) => settings.sound && playTone(freq, ms, type, gain);
   const melody = (notes, type = 'triangle') => settings.sound && playMelody(notes, type);
 
+  const music = createMusic({ isMuted: () => !settings.sound });
+  const fx = createFx();
+  disposers.push(() => music.destroy(), () => fx.dispose());
+
   const host = {
+    music,
+    fx,
     audio: {
       tone: (f, ms) => tone(f, ms),
       piano: (f, ms) => settings.sound && playPiano(f, ms),

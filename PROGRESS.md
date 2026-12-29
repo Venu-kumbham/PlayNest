@@ -108,3 +108,13 @@ Create (ages 3–99)
 - [ ] More game packs: Dino Run, Bubble Shooter, Word Search, Math Race, Connect Four, Memory levels
 - [ ] Haptics + native share via Capacitor plugins
 - [ ] Unit tests for the 14 recovered games (logic is embedded in their classes)
+
+## Phase 5 — "PlayNest Inc." multi-agent studio (2026-12-29)
+Process, roles, board and every QA verdict are in `company/` (ORG.md, ROADMAP.md, BOARD.md, research.md, standards.md, messages/).
+- [x] Market research (company/research.md), CEO roadmap, shared engine `src/lib/music.js` + `src/lib/fx.js` (host.music / host.fx)
+- [x] Wave 1 (QA passed): Beat Tiles, Drum Jam, Pop-It Playground, Bunny Runner, Merge Pals, Pet Pal
+- [x] Wave 2 (QA passed): Bubble Pop Pals, Slime Lab, Rhythm Echo, Sky Hopper, Sticker Scene, Lantern Match
+- [x] Removed the bottom "how to play" toast on game start; praise caption moved to the top
+- [x] 358 tests green, build green
+- [ ] Not verified: real-device audio loudness, touch feel and frame rate on the tablet (QA pane ran ~2fps)
+- [ ] Wave 3 ideas: Dance Party Mix, Cupcake Cafe, Tower Stack Bounce, Critter Dress-Up; mascot/sticker-book rewards; "Play Next" suggestions

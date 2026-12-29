@@ -147,7 +147,6 @@
         await instance.init({ host: host.host, container });
         if (!alive) return;
         instance.mount();
-        if (m.instructions) say(m.instructions);
         if (instance.update) raf = requestAnimationFrame(tick);
       } catch (err) {
         console.error('Game failed to start', err);

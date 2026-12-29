@@ -104,7 +104,7 @@ label.fl, .fl-title { color: #555; margin: 18px 0 8px; font-weight: 700; display
 .favbtn.on { background: #fff3bf; }
 .winmsg { text-align: center; color: #fff; margin-top: 8px; font-size: 1.4rem; font-weight: 700; text-shadow: 1px 1px 2px rgba(0,0,0,.25); }
 .stage { background: rgba(255,255,255,.45); border-radius: 20px; flex: 1; min-height: 65vh; margin-top: 12px; position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; }
-.caption { color: #fff; z-index: 100; pointer-events: none; text-align: center; background: rgba(40,30,60,.92); border-radius: 16px; max-width: 90vw; padding: 12px 24px; font-size: 1.2rem; font-weight: 700; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); }
+.caption { color: #fff; z-index: 100; pointer-events: none; text-align: center; background: rgba(40,30,60,.92); border-radius: 16px; max-width: 90vw; padding: 8px 18px; font-size: 1rem; opacity: .9; font-weight: 700; position: fixed; top: 64px; left: 50%; transform: translateX(-50%); }
 .overlay { z-index: 300; background: rgba(0,0,0,.45); display: flex; justify-content: center; align-items: center; position: fixed; inset: 0; }
 .dialog { text-align: center; background: #fff; border-radius: 24px; max-width: 360px; padding: 30px; box-shadow: 0 12px rgba(0,0,0,.15); color: #333; }
 .dialog h3 { color: #845ef7; margin: 0 0 8px; }

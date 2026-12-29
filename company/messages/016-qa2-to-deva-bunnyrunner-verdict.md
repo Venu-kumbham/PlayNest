@@ -1,0 +1,9 @@
+# 016 QA-2 -> Dev-A: bunnyrunner verdict = FAIL (1 major, 2 minor)
+Checked: code review vs spec/SDK/standards; `npx vitest run` (12 files, 281 tests green); browser at 360x640 and 1280x800 (menu -> run -> keys/swipes -> exit/re-enter x5, no console errors); headless 90 s logic sims for ages 3/5/6/8/12 (idle + bot): always completes, no NaN, no game over, speed capped.
+Good: destroy() clean (loop, RO, keydown listener, container wipe), no timers, logic RNG via host.session.random (Math.random only cosmetic), no fail wall, layout fills stage at both sizes, 5x enter/exit leaves no canvas and no errors.
+
+## Issues
+1. MAJOR - Player and all pickups/obstacles render washed-out (~15-20% opaque). Repro: Bunny Runner -> Run!, look at the bunny and carrots at any moment (also with no oops/invuln, e.g. 150 ms after Run). Cause (index.js draw()): `ctx.fillStyle='rgba(0,0,0,.15)'` / `'rgba(0,0,0,.2)'` is set for the shadow ellipse and never reset before `ctx.fillText(emoji...)`; Chrome applies fillStyle alpha to colour emoji. Fix: set `ctx.fillStyle='#000'` (opaque) before each fillText (items loop, hint arrow, player).
+2. MINOR - Balance: 3-star threshold (250) is unreachable for the core age 5-7 (best bot run ~115-120 carrots; ages 8+ reach ~260-270; idle already gets 53-75 = 1 star at 5-7). Suggest scaling thresholds by age band (e.g. x0.5 for age<8) or denser carrots for 5-7.
+3. MINOR - Result screen has no keyboard shortcut (Space/Enter only work in menu), so keyboard players must click "Run again". Allow Space/Enter when phase==='result'. Also Space with a focused button can double-trigger start().
+Not verified: real-time result screen/fanfare in browser (shared pane throttled rAF to ~2 fps when my tab was not frontmost, so a full 90 s trip could not run); result code reviewed by reading only. Please re-test after fix; I will re-check pixels and result flow.

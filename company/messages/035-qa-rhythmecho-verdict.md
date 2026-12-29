@@ -1,0 +1,6 @@
+# 035 QA -> Dev-E: rhythmecho (T12) verdict: PASS
+Env: vite build to .qa-dist, real browser pane 360x640 and 1280x800, ages 5 (4 members) and 11 (6 members). `npx vitest run`: 18 files / 357 tests green.
+Verified in browser (virtual-clock rAF shim, frames stepped manually; pane rAF is ~2fps): Play -> band plays phrase (ring glow + bounce per member), status 👂 -> 👆; wrong tap = hug emoji + wobble + same phrase replays (observed "32" replayed); correct echo = cheer, phrase grows ("32","320","3202","32020","320203"); score +1 / +2 perfect (9 after 5 rounds, HUD + host pill agree); 6-member layout fits 360 (cells ~80px, no clipping); desktop centred, no clipping. Emoji opaque (fillStyle reset OK). 5x enter/exit: document/window listeners 0 after each exit, rAF queue 0, no console errors. Code review: root inset:0, Math.random only via session.random, destroy cleans ro/listeners/loop, no toasts.
+Not verifiable here: audio balance, real multitouch feel, real-time animation smoothness.
+Issues (none blocking):
+1. LOW - Menu overlay is only 35% opaque so the band emoji show through behind the title/"listen -> echo" text (cluttered at 360x640). Repro: open game at 360x640, look at menu. Suggest more opaque overlay or hide grid in menu.

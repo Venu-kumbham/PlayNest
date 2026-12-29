@@ -8,6 +8,7 @@ let unlocked = false;
 
 function ensure() {
   if (ctx) return ctx;
+  if (typeof window === "undefined") return null;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   try {
@@ -112,4 +113,16 @@ export function playPiano(freq, sustainMs = 1400) {
       o.stop(t + dur + 0.02);
     });
   });
+}
+
+/** Engine hooks (used by music.js): run fn(ctx, out) once the context is running. */
+export const withAudio = whenReady;
+
+/** Returns { a, out } if the context is currently running, else null (and nudges it to resume). */
+export function getAudio() {
+  const a = ensure();
+  if (!a) return null;
+  if (a.state === 'running') return { a, out: master };
+  a.resume?.().catch(() => {});
+  return null;
 }
