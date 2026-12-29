@@ -32,3 +32,13 @@
 |----|-----------|-------|------------|----------|-----------|
 | T14 | Sticker Scene (stickerscene) | Dev-F | READY FOR QA | QA | PASS (msg 040) |
 | T15 | Lantern Match (lanternmatch) | Dev-F | READY FOR QA | QA | QA PASSED (msg 038; LOW notes) |
+
+## Wave 3
+| ID | Task | Owner | Dev status | QA status |
+|----|------|-------|-----------|-----------|
+| T16 | danceparty | Dev-G | READY FOR QA | QA PASSED (msg 060; LOW notes) |
+| T17 | cupcakecafe | Dev-G | READY FOR QA | QA PASSED (msg 061; LOW notes) |
+| T18 | towerstack | Dev-H | READY FOR QA | QA PASSED (msg 074 final) |
+| T19 | critterdressup | Dev-H | READY FOR QA | QA PASSED (msg 074 final; LOW: gallery overlay alpha) |
+| T20 | carracing | Dev-I | READY FOR QA | QA PASSED (msg 074 final; perf ~4 ms/frame; LOW: road hairlines) |
+| T21 | bikerace | Dev-I | READY FOR QA | QA PASSED (msg 074 final; tuning fixed; LOW: caption lingers) |

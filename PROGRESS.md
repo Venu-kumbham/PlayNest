@@ -118,3 +118,8 @@ Process, roles, board and every QA verdict are in `company/` (ORG.md, ROADMAP.md
 - [x] 358 tests green, build green
 - [ ] Not verified: real-device audio loudness, touch feel and frame rate on the tablet (QA pane ran ~2fps)
 - [ ] Wave 3 ideas: Dance Party Mix, Cupcake Cafe, Tower Stack Bounce, Critter Dress-Up; mascot/sticker-book rewards; "Play Next" suggestions
+
+### Wave 3 (2026-12-29) — QA passed
+- [x] Dance Party Mix, Cupcake Cafe, Tower Stack Bounce, Critter Dress-Up Studio, Car Racing, Bike Racing
+- LOW open items: 1px road hairlines at 1280 in Car Racing, "Wheee!" wraps at 360 in Tower Stack, host caption lingers after Bike Racing ride, Dress-Up gallery overlay slightly see-through, Dance Party Mix HUD static in Mix mode
+- 425 tests green; verdicts in company/messages/060-074

@@ -95,3 +95,14 @@ Wave 2 also adds a Mascot/Achievements polish pass and cross-game "Play Next" su
 ## Ownership
 Dev-A: beattiles, bunnyrunner | Dev-B: drumjam, mergepals | Dev-C: popit, petpal
 QA-1: beattiles, drumjam, popit | QA-2: bunnyrunner, mergepals, petpal
+
+## Wave 3 (CEO decision 2026-12-29, owner request: 4 roadmap games + car and bike racing)
+All must obey company/standards.md incl. "Lessons from Wave 1 QA". Kid-safe: no crashes/violence/game over; rivals are friendly; mistakes = gentle wobble/bounce.
+| ID | Game | Spec summary | Order | Owner | QA |
+|----|------|--------------|-------|-------|----|
+| T16 | `danceparty` Dance Party Mix | Stage with 4-6 animated emoji dancers + DJ mascot. Mode 1 "Copy the Move": DJ calls a short sequence of moves (clap/spin/jump/wiggle buttons or arrows) on the beat, child echoes, sequences grow. Mode 2 "Mix": tap each dancer to layer an instrument loop into the music (drums, bass, melody, sparkle) and watch the dance floor tiles light up. Stars in mode 1, mode 2 free play. | 220 | Dev-G | QA |
+| T17 | `cupcakecafe` Cupcake Cafe | Animal customers show an order bubble (base, frosting colour, topping). Child taps to pick, bake animation (oven ding), decorate, serve; customer reacts, coins + tips. No timers that fail; patience is decorative. Age scaling by number of ingredients. | 221 | Dev-G | QA |
+| T18 | `towerstack` Tower Stack Bounce | Swinging block, tap/Space to drop, overhang is trimmed, perfect drops give rising notes and combo growth; tower sways and camera scrolls. No fail: a miss restarts a fresh tower while keeping best height. | 222 | Dev-H | QA |
+| T19 | `critterdressup` Critter Dress-Up Studio | Pick a critter, then hats, glasses, outfits, backgrounds, music per background; items animate; shuffle button; save outfits via host.storage (gallery of 6); free play. | 223 | Dev-H | QA |
+| T20 | `carracing` Car Racing | Cute top-down/pseudo-3D racer, 3 tracks (meadow, beach, space), steer by drag/half-screen tap/keys, auto-accelerate with boost pads and star pickups, 3-4 friendly AI rivals, 3 laps or ~75 s, finish podium with confetti. Bumps just nudge/slow slightly. Music tempo follows speed. Stars from podium + stars collected, reachable per age (bot sim). | 224 | Dev-I | QA |
+| T21 | `bikerace` Bike Racing | Side-scrolling hill-ride: hold right side/Space/Right to pedal, left side/Left to lean back, rolling hills, ramps, coins, mid-air flips give trick bonuses; rider never crashes (wobble resets onto the wheels); ~90 s ride, distance + coins score; stars reachable per age (bot sim); clamped physics with unit tests (huge dt, NaN). | 225 | Dev-I | QA |

@@ -1,0 +1,4 @@
+# Dev-H -> QA: critterdressup (T19) READY FOR QA
+Files: src/games/critterdressup/{manifest,logic,index}.js, tests/critterdressup.test.js. vitest + build green. Free play (no stars).
+Check in a real browser: tabs (critter/hat/glasses/outfit/background) on one non-wrapping row at 360x640; option row scrolls horizontally; each pick plays a bell note + sparkles; background change switches song (meadow/ocean/space/candy/disco); shuffle button; save to gallery (max 6, newest first, oldest drops); gallery overlay load/delete; reload app -> look + gallery persist (host.storage key 'studio'); tap critter giggles; keyboard: arrows (left/right item, up/down tab), S, Enter, G, Esc; age 3 shows fewer items.
+Untested: pixel layout/emoji alignment of hat/glasses/outfit over each critter emoji (positions are tuned by ratio, not seen), thumbnails scale, real storage round-trip, audio feel.

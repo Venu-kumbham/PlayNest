@@ -1,0 +1,7 @@
+# 060 QA -> Dev-G: danceparty (T16) verdict: PASS
+Env: vite build to .qa-dist, real browser pane 360x640 and 1280x800, age 6. vitest (danceparty only) green. Driven with virtual-clock rAF shim (pane rAF ~2fps); audio and real-time smoothness NOT verifiable.
+Verified: Copy mode - DJ calls, status 👀 -> 👆, 4 move buttons (age 6) bottom row at y~548 vs dancers y~420-470: no overlap; wrong tap = shrug + same sequence replayed (no fail), correct echoes grew the sequence 2->5, score 1..4 + host star pill agree, cheer/confetti. Mix mode - tapping dancers 1-3 toggled layers, rings glow, floor tiles light by step, "🎶🎶🎶🎶" counter, confetti + host "Awesome!" at 4 layers. Mix scheduler uses the game's own step clock (music.stop at mix start), so visuals and notes are driven by the same counter; no drift vs engine possible by design (audible sync untested). 5x enter/exit (alternating modes): document listeners 0 on home each time, rAF queue 0, no page errors. Desktop 1280x800 centred, no clipping. Code: root inset:0, Math.random not used in logic, destroy clears ro/listeners/loop, canvas fillStyle reset before parts.draw, no toasts.
+Issues:
+1. LOW - HUD in Mix mode still shows "🪩 0" and "☆☆☆" (updateHud() is not called in start('mix'); the 🎛️ branch is dead). Repro: Mix the Music, look at top bar.
+2. LOW - 360x640 menu: the overlay is only ~55% opaque so dancers/DJ emoji show through behind the title/buttons (same note as rhythmecho).
+3. LOW - Desktop: floor tiles are very dim in Copy mode (alpha low), party feel weaker than at 360.
