@@ -8,7 +8,7 @@ const THEMES = {
   beach: { icon: '🏖️', sky: ['#4dd0ff', '#fff3c4'], g1: '#f6dc9a', g2: '#efd08a', side: ['🌴', '⛱️', '🐚'], song: 'ocean', bpm: 100, rumble: ['#4dabf7', '#fff'] },
   space: { icon: '🪐', sky: ['#1b1050', '#5a3aa8'], g1: '#3a2a7a', g2: '#33256e', side: ['⭐', '🪐', '☄️'], song: 'space', bpm: 100, rumble: ['#ffd43b', '#a368f0'] },
 };
-const CARS = ['🚗', '🚕', '🚙', '🛻', '🚓'];
+const CAR_COLORS = ['#4dabf7', '#ffd43b', '#51cf66', '#b197fc', '#ff922b'];
 const STRIPS = 56, DMIN = 6, DSTEP = 3.6;
 
 class Game {
@@ -284,6 +284,33 @@ class Game {
     }
   }
 
+  // Rear-view car (emoji cars are side-on, so they looked sideways on the road). (x, y) = ground contact, centre.
+  drawCar(ctx, x, y, w, color, spoiler) {
+    const rr = (x0, y0, x1, y1, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x0 + r, y0); ctx.lineTo(x1 - r, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + r);
+      ctx.lineTo(x1, y1 - r); ctx.quadraticCurveTo(x1, y1, x1 - r, y1);
+      ctx.lineTo(x0 + r, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - r);
+      ctx.lineTo(x0, y0 + r); ctx.quadraticCurveTo(x0, y0, x0 + r, y0); ctx.closePath();
+    };
+    ctx.fillStyle = '#2b2d42'; // wheels
+    for (const sd of [-1, 1]) { rr(x + sd * w * 0.5 - w * 0.09, y - w * 0.3, x + sd * w * 0.5 + w * 0.09, y, w * 0.04); ctx.fill(); }
+    ctx.fillStyle = color; // cabin
+    ctx.beginPath(); ctx.moveTo(x - w * 0.36, y - w * 0.4); ctx.lineTo(x - w * 0.24, y - w * 0.7); ctx.lineTo(x + w * 0.24, y - w * 0.7); ctx.lineTo(x + w * 0.36, y - w * 0.4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#bfe6ff'; // rear window
+    ctx.beginPath(); ctx.moveTo(x - w * 0.3, y - w * 0.42); ctx.lineTo(x - w * 0.2, y - w * 0.65); ctx.lineTo(x + w * 0.2, y - w * 0.65); ctx.lineTo(x + w * 0.3, y - w * 0.42); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = color; rr(x - w * 0.48, y - w * 0.46, x + w * 0.48, y - w * 0.08, w * 0.09); ctx.fill(); // body
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(x - w * 0.42, y - w * 0.44, x + w * 0.42, y - w * 0.38, w * 0.03); ctx.fill();
+    ctx.fillStyle = '#ff2d2d'; // tail lights
+    for (const sd of [-1, 1]) { rr(x + sd * w * 0.3 - w * 0.1, y - w * 0.34, x + sd * w * 0.3 + w * 0.1, y - w * 0.22, w * 0.03); ctx.fill(); }
+    ctx.fillStyle = '#fff'; rr(x - w * 0.1, y - w * 0.27, x + w * 0.1, y - w * 0.17, w * 0.02); ctx.fill(); // plate
+    ctx.fillStyle = '#3a3a4a'; rr(x - w * 0.46, y - w * 0.1, x + w * 0.46, y - w * 0.04, w * 0.03); ctx.fill(); // bumper
+    if (spoiler) {
+      ctx.fillStyle = '#2b2d42'; rr(x - w * 0.5, y - w * 0.56, x + w * 0.5, y - w * 0.49, w * 0.02); ctx.fill();
+      ctx.fillRect?.(x - w * 0.3, y - w * 0.5, w * 0.05, w * 0.08); ctx.fillRect?.(x + w * 0.25, y - w * 0.5, w * 0.05, w * 0.08);
+    }
+  }
+
   // ----- projection -----
   buildStrips() {
     const l = this.logic;
@@ -471,8 +498,9 @@ class Game {
         const size = base * 1.1 * s;
         ctx.fillStyle = 'rgba(0,0,0,.2)';
         ctx.beginPath(); ctx.ellipse(x, y, size * 0.5, size * 0.12, 0, 0, 7); ctx.fill();
-        this.emoji(ctx, CARS[l.rivals.indexOf(r) % CARS.length], x, y - size * 0.45, size);
-        this.emoji(ctx, r.emoji, x, y - size * 1.0, size * 0.5);
+        this.drawCar(ctx, x, y, size * 0.95, CAR_COLORS[l.rivals.indexOf(r) % CAR_COLORS.length], false);
+        this.emoji(ctx, r.emoji, x, y - size * 0.55, size * 0.4);
+        ctx.globalAlpha = fade;
       }
       ctx.globalAlpha = 1;
     }
@@ -485,11 +513,12 @@ class Game {
     ctx.fillStyle = 'rgba(0,0,0,.25)';
     ctx.beginPath(); ctx.ellipse(px, py + cs * 0.1, cs * 0.5, cs * 0.12, 0, 0, 7); ctx.fill();
     ctx.save();
-    ctx.translate(px, py - cs * 0.35 + bounce);
+    ctx.translate(px, py + bounce);
     ctx.rotate(this.carTilt * 0.18);
     ctx.globalAlpha = 1; ctx.fillStyle = '#000';
-    this.emoji(ctx, '🏎️', 0, 0, cs);
-    this.emoji(ctx, '🧒', 0, -cs * 0.2, cs * 0.38);
+    this.drawCar(ctx, 0, 0, cs * 0.85, '#ff4d6d', true);
+    ctx.globalAlpha = 1; ctx.fillStyle = '#000';
+    this.emoji(ctx, '🧒', 0, -cs * 0.85 * 0.52, cs * 0.34);
     ctx.restore();
     ctx.globalAlpha = 1;
     // exhaust / dust
