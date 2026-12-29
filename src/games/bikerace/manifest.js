@@ -8,7 +8,7 @@ export default {
   category: 'arcade',
   tags: ['racing', 'reflex', 'tricks'],
   stars: [60, 150, 320],
-  instructions: 'Hold the right side to pedal. Hold the left side to lean back and do flips in the air. Collect coins!',
+  instructions: 'Hold the pedal button to ride. Hold the lean button in the air to flip. Land on your wheels, or you restart from the last checkpoint. Collect coins!',
   order: 225,
   isNew: true,
 };

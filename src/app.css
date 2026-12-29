@@ -91,7 +91,7 @@ label.fl, .fl-title { color: #555; margin: 18px 0 8px; font-weight: 700; display
 
 /* ---------- game host ---------- */
 .gamehost { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 14px; }
-.gamehost header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.2); }
+.gamehost header { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.2); }
 .gamehost header h2 { flex: 1; margin: 0; font-size: 1.25rem; min-width: 120px; }
 .hbtn { cursor: pointer; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 700; text-shadow: none; }
 .hbtn.back { color: #fff; background: #ff6b9d; }

@@ -10,6 +10,9 @@ export const MAX_RACE_MS = 125000;
 export const PLACE_POINTS = [100, 70, 45, 25, 10];
 export const STAR_POINTS = 3;
 export const MAX_DT = 50;
+export const RAIL_X = 1.2; // guard rails stand just outside the road edge (road is -1..1)
+export const BOOST_MS = 2500;
+export const MAX_STOCK = 3;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
@@ -39,6 +42,8 @@ export class CarLogic {
     this.steer = 0;
     this.steerS = 0;
     this.boostT = 0;
+    this.boostStock = 0;
+    this.railT = 0;
     this.bumpT = 0;
     this.starsGot = 0;
     this.boosts = 0;
@@ -75,7 +80,20 @@ export class CarLogic {
 
   get progress() { return clamp(this.z / this.total, 0, 1); }
   get speedFrac() { return clamp(this.speed / (this.maxSpeed * 1.4), 0, 1.2); }
-  get offroad() { return Math.abs(this.x) > 1.02; }
+  get offroad() { return Math.abs(this.x) > 1.0; }
+  get boostFrac() { return clamp(this.boostT / BOOST_MS, 0, 1); }
+  get onRail() { return Math.abs(this.x) >= RAIL_X - 0.01; }
+
+  /** Spend one collected booster. Returns true if a boost started. */
+  useBoost() {
+    if (this.done || this.phase !== 'race' || this.boostStock <= 0 || this.boostT > 0) return false;
+    this.boostStock--;
+    this.boostT = BOOST_MS;
+    this.boosts++;
+    this.pendingEv = this.pendingEv || [];
+    this.pendingEv.push({ type: 'boostuse', left: this.boostStock });
+    return true;
+  }
   get countdownValue() { return this.t < 0 ? Math.ceil(-this.t / 1000 - 0.4) : 0; }
 
   rank() {
@@ -85,7 +103,7 @@ export class CarLogic {
   }
 
   update(dtMs) {
-    const ev = [];
+    const ev = this.pendingEv ? this.pendingEv.splice(0) : [];
     const dt = clamp(num(dtMs), 0, MAX_DT);
     if (dt === 0 || this.done) return ev;
     const s = dt / 1000;
@@ -98,9 +116,11 @@ export class CarLogic {
       else return ev;
     }
     // ---- player ----
-    const maxS = this.maxSpeed * (this.boostT > 0 ? 1.4 : 1) * (this.offroad ? 0.65 : 1) * (this.bumpT > 0 ? 0.88 : 1);
+    const maxS = this.maxSpeed * (this.boostT > 0 ? 1.4 : 1) * (this.offroad ? 0.5 : 1) * (this.bumpT > 0 ? 0.88 : 1);
     this.speed = clamp(this.speed + (maxS - this.speed) * Math.min(1, s * (this.boostT > 0 ? 3 : 1.1)), 0, this.maxSpeed * 1.6);
+    if (this.offroad) this.speed = Math.max(this.maxSpeed * 0.3, this.speed - this.speed * 1.6 * s); // shoulder drags you down
     if (this.boostT > 0) this.boostT = Math.max(0, this.boostT - dt);
+    if (this.railT > 0) this.railT -= dt;
     if (this.bumpT > 0) this.bumpT = Math.max(0, this.bumpT - dt);
     const sf = clamp(this.speed / this.maxSpeed, 0, 1.5);
     const cur = this.curve(this.z);
@@ -111,7 +131,11 @@ export class CarLogic {
     let dx = this.steerS * rate * (0.45 + 0.55 * sf) * s;
     dx -= cur * sf * 0.75 * (1 - this.assist) * s;
     if (this.assist > 0) dx += (-this.x * 1.1 + 0) * this.assist * s * (this.steer === 0 ? 1 : 0.3);
-    this.x = clamp(this.x + dx, -1.6, 1.6);
+    this.x = clamp(this.x + dx, -RAIL_X, RAIL_X);
+    if (this.onRail && Math.sign(dx) === Math.sign(this.x)) {
+      this.speed = Math.max(this.maxSpeed * 0.3, this.speed * (1 - 2.5 * s)); // scraping the rail
+      if (this.railT <= 0) { this.railT = 500; ev.push({ type: 'rail', side: Math.sign(this.x) }); }
+    }
     const prevZ = this.z;
     this.z += this.speed * s;
     // items
@@ -119,7 +143,7 @@ export class CarLogic {
       if (it.got || it.z < prevZ - 3 || it.z > this.z + 3) continue;
       if (Math.abs(it.z - this.z) < 4 && Math.abs(it.x - this.x) < 0.32) {
         it.got = true;
-        if (it.type === 'boost') { this.boostT = 1800; this.boosts++; ev.push({ type: 'boost', item: it }); }
+        if (it.type === 'boost') { this.boostStock = Math.min(MAX_STOCK, this.boostStock + 1); ev.push({ type: 'boostpick', item: it, stock: this.boostStock }); }
         else { this.starsGot++; ev.push({ type: 'star', item: it, count: this.starsGot }); }
       }
     }
@@ -147,7 +171,7 @@ export class CarLogic {
       const dz = r.z - this.z, ddx = r.x - this.x;
       if (Math.abs(dz) < 5 && Math.abs(ddx) < 0.34) {
         const dir = ddx >= 0 ? 1 : -1;
-        this.x = clamp(this.x - dir * 1.2 * s, -1.6, 1.6);
+        this.x = clamp(this.x - dir * 1.2 * s, -RAIL_X, RAIL_X);
         r.x = clamp(r.x + dir * 1.2 * s, -0.95, 0.95);
         if (r.bump <= 0) {
           this.bumpT = 500;

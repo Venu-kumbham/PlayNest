@@ -234,7 +234,9 @@ class Game {
       const ev = l.update(dt);
       this.wheel += l.vx * Math.min(dt, 50) / 1000 / 0.4;
       this.camX += (l.x - this.camX) * Math.min(1, dt / 90);
-      this.camY += (l.y - this.camY) * Math.min(1, dt / 260);
+      const camTarget = l.air ? l.ground(l.x) + Math.max(0, l.y - l.ground(l.x)) * 0.35 : l.y; // camera barely follows jumps
+      this.camY += (camTarget - this.camY) * Math.min(1, dt / 320);
+      if (l.crashes !== this.seenCrashes) { this.seenCrashes = l.crashes; this.camX = l.x; this.camY = l.y; }
       this.handleEvents(ev);
       const { music } = this.host;
       music.setTempo(Math.round(96 + l.speedFrac * 44));
@@ -260,16 +262,24 @@ class Game {
         this.parts.sparkles(this.sx(e.x), this.sy(e.y), 4);
       } else if (e.type === 'jump') {
         music.note('pop', 300 + e.power * 15, { gain: 0.3 });
-        this.shake.trigger(3 + Math.min(4, e.power * 0.3), 220);
+        this.shake.trigger(1.5, 160);
         this.parts.burst(px, py + 10, { count: 8, colors: ['#fff', '#ffd43b'], speed: 160, size: 8, life: 0.5, gravity: 0 });
       } else if (e.type === 'trick') {
         music.degree('sparkle', 7 + e.flips * 2, 'pentatonic', 72, { gain: 0.5, dur: 0.4 });
-        this.shake.trigger(6, 320);
+        this.shake.trigger(3, 240);
         this.parts.confetti(px, py - 30, 24);
         this.showBanner(`${'🔄'.repeat(Math.min(3, e.flips))} FLIP! +${Math.round(e.points)}`, 1200);
         fx.floatText(this.root, '+' + Math.round(e.points), { x: px, y: py - 60, size: 28 });
       } else if (e.type === 'air') {
         fx.floatText(this.root, '+' + e.points, { x: px, y: py - 50, size: 20, color: '#fff' });
+      } else if (e.type === 'crash') {
+        audio.wrong?.();
+        this.showBanner('Oops! Back to the checkpoint 🚩', 1600);
+        this.parts.stars(px, py - 20, 8);
+        this.ptrs.clear();
+      } else if (e.type === 'checkpoint') {
+        music.degree('bell', 5, 'pentatonic', 72, { gain: 0.4, dur: 0.3 });
+        this.showBanner('🚩 Checkpoint!', 900);
       } else if (e.type === 'wobble') {
         audio.wrong?.();
         this.showBanner('Wheee! 😄', 800);
@@ -368,6 +378,7 @@ class Game {
     const m = this.ppm;
     const px = this.sx(l.x), py = this.sy(l.y);
     const rot = -l.angle + (l.wobble > 0 ? Math.sin(this.tAnim / 40) * 0.12 : 0);
+    if (l.invuln > 0 && Math.floor(this.tAnim / 90) % 2) ctx.globalAlpha = 0.45;
     ctx.fillStyle = 'rgba(0,0,0,.18)';
     const gdist = l.air ? Math.max(0, l.y - l.ground(l.x)) : 0;
     ctx.beginPath(); ctx.ellipse(px, this.sy(l.ground(l.x)) + 3, m * (1.1 - Math.min(0.5, gdist * 0.08)), m * 0.14, 0, 0, 7); ctx.fill();
@@ -385,7 +396,7 @@ class Game {
     ctx.strokeStyle = '#ff6b9d'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-m * 0.8, 0); ctx.lineTo(-m * 0.1, -m * 0.55); ctx.lineTo(m * 0.65, -m * 0.55); ctx.lineTo(m * 0.8, 0); ctx.moveTo(-m * 0.1, -m * 0.55); ctx.lineTo(0, 0); ctx.lineTo(-m * 0.8, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(m * 0.65, -m * 0.55); ctx.lineTo(m * 0.6, -m * 0.85); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.fillStyle = '#000';
+    ctx.fillStyle = '#000';
     ctx.font = `${m * 1.5}px ${EMOJI_FONT}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(this.rider, 0, -m * 1.25);

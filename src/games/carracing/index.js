@@ -93,6 +93,7 @@ class Game {
     const onKey = (e) => {
       const k = String(e.key).toLowerCase();
       if (kmap[k]) { this.keys[kmap[k]] = true; e.preventDefault?.(); }
+      else if ((k === ' ' || k === 'arrowup' || k === 'b') && (this.phase === 'race')) { e.preventDefault?.(); this.useBoost(); }
       else if ((this.phase === 'menu' || this.phase === 'result') && (k === ' ' || k === 'enter')) { e.preventDefault?.(); this.start(); }
     };
     const onKeyUp = (e) => { const k = String(e.key).toLowerCase(); if (kmap[k]) this.keys[kmap[k]] = false; };
@@ -103,7 +104,23 @@ class Game {
     document.addEventListener('keyup', onKeyUp);
     this.cleanups.push(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); });
 
-    this.pad = createTouchpad(root, [{ label: '◀', aria: 'Steer left', key: 'l' }, { label: '▶', aria: 'Steer right', key: 'r' }], (k, on) => { this.keys[k] = on; });
+    this.pad = createTouchpad(root, [{ label: '⚡', aria: 'Use booster', key: 'boost', tap: true, color: '#ff922b' }, { label: '◀', aria: 'Steer left', key: 'l' }, { label: '▶', aria: 'Steer right', key: 'r' }], (k, on) => {
+      if (k === 'boost') { if (on) this.useBoost(); } else this.keys[k] = on;
+    });
+
+    // booster stock + draining meter (meter only shows while a boost is running)
+    this.boostBox = document.createElement('div');
+    this.boostBox.style.cssText = 'position:absolute;left:12px;bottom:14px;z-index:5;pointer-events:none;color:#fff;font:900 18px system-ui,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.35);display:none;';
+    this.stockEl = document.createElement('div');
+    const mw = document.createElement('div');
+    mw.style.cssText = 'margin-top:6px;width:150px;height:18px;border-radius:10px;background:rgba(0,0,0,.35);overflow:hidden;border:2px solid rgba(255,255,255,.8);display:none;';
+    this.meterWrap = mw;
+    this.meter = document.createElement('div');
+    this.meter.style.cssText = 'height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#ffd43b,#ff922b,#ff6b6b);';
+    mw.appendChild(this.meter);
+    this.boostBox.append(this.stockEl, mw);
+    root.appendChild(this.boostBox);
+    this.cleanups.push(() => this.boostBox.remove());
     this.pad.setVisible(false);
     this.cleanups.push(() => this.pad.destroy());
 
@@ -164,7 +181,7 @@ class Game {
       row.appendChild(b);
     });
     const how = document.createElement('div');
-    how.textContent = '👆 Hold left / right to steer';
+    how.textContent = '◀ ▶ steer  •  ⚡ use a booster you collected';
     how.style.cssText = 'font:800 18px system-ui,sans-serif;';
     const go = this.btn('🏁 Race!', '#51cf66', () => this.start());
     this.overlay.append(t, row, how, go);
@@ -183,6 +200,10 @@ class Game {
     const th = THEMES[this.trackId];
     this.host.music.play(th.song, { volume: 0.28, bpm: th.bpm });
     this.updateHud();
+  }
+
+  useBoost() {
+    if (this.phase === 'race') this.logic.useBoost();
   }
 
   showBanner(text, ms = 800) {
@@ -339,7 +360,16 @@ class Game {
     this.shake.update(dt);
     if (this.hintT > 0) this.hintT -= dt;
     const showPad = this.phase === 'countdown' || this.phase === 'race';
-    if (showPad !== this.padShown) { this.padShown = showPad; this.pad?.setVisible(showPad); }
+    if (showPad !== this.padShown) { this.padShown = showPad; this.pad?.setVisible(showPad); this.boostBox.style.display = showPad ? 'block' : 'none'; }
+    if (showPad) {
+      const lg = this.logic;
+      const st = '⚡'.repeat(lg.boostStock) + '▫️'.repeat(Math.max(0, 3 - lg.boostStock));
+      if (this.stockEl.textContent !== st) this.stockEl.textContent = st;
+      const on = lg.boostT > 0;
+      this.meterWrap.style.display = on ? 'block' : 'none';
+      if (on) this.meter.style.transform = `scaleX(${lg.boostFrac})`;
+      this.pad?.setEnabled('boost', lg.boostStock > 0 && !on);
+    }
     const l = this.logic;
     if (this.phase === 'countdown' || this.phase === 'race') {
       const kb = (this.keys.r ? 1 : 0) - (this.keys.l ? 1 : 0);
@@ -375,12 +405,20 @@ class Game {
         music.degree('sparkle', Math.min(14, e.count), 'pentatonic', 72, { gain: 0.4, dur: 0.25 });
         this.parts.stars(w / 2, h * 0.7, 8);
         fx.floatText(this.root, '+3', { x: w / 2, y: h * 0.62, size: 24 });
-      } else if (e.type === 'boost') {
+      } else if (e.type === 'boostpick') {
         music.note('sparkle', 880, { gain: 0.5, dur: 0.35 });
         music.degree('bell', 9, 'pentatonic', 72);
-        this.shake.trigger(7, 350);
+        this.parts.stars(w / 2, h * 0.7, 8);
+        this.showBanner(`⚡ Booster saved ×${e.stock}`, 800);
+      } else if (e.type === 'boostuse') {
+        music.note('sparkle', 1175, { gain: 0.5, dur: 0.4 });
+        this.shake.trigger(6, 350);
         this.parts.burst(w / 2, h * 0.76, { count: 14, colors: ['#ffa94d', '#ffd43b', '#fff'], speed: 260, size: 9, life: 0.6, gravity: 0 });
         this.showBanner('ZOOM!', 700);
+      } else if (e.type === 'rail') {
+        music.note('pop', 140, { gain: 0.3 });
+        this.shake.trigger(4, 200);
+        this.parts.sparkles(e.side < 0 ? w * 0.2 : w * 0.8, h * 0.75, 6);
       } else if (e.type === 'bump') {
         music.note('pop', 220, { gain: 0.25 });
         this.parts.sparkles(w / 2, h * 0.7, 6);
@@ -449,6 +487,15 @@ class Game {
       if (band) {
         ctx.fillStyle = 'rgba(255,255,255,.7)';
         ctx.beginPath(); ctx.moveTo(c0 - rw0 * 0.03, y0); ctx.lineTo(c0 + rw0 * 0.03, y0); ctx.lineTo(c1 + rw1 * 0.03, y1); ctx.lineTo(c1 - rw1 * 0.03, y1); ctx.fill();
+      }
+      // guard rails just outside the road edge
+      for (const sd of [-1, 1]) {
+        const a0 = c0 + sd * rw0 * 1.2, a1 = c1 + sd * rw1 * 1.2;
+        const t0 = rw0 * 0.13, t1 = rw1 * 0.13;
+        ctx.fillStyle = '#4a4e69';
+        ctx.beginPath(); ctx.moveTo(a0, y0 + 1); ctx.lineTo(a1, y1); ctx.lineTo(a1, y1 - t1 * 0.55); ctx.lineTo(a0, y0 - t0 * 0.55); ctx.fill();
+        ctx.fillStyle = band ? '#ffffff' : '#ff6b6b';
+        ctx.beginPath(); ctx.moveTo(a0, y0 - t0 * 0.55); ctx.lineTo(a1, y1 - t1 * 0.55); ctx.lineTo(a1, y1 - t1); ctx.lineTo(a0, y0 - t0); ctx.fill();
       }
       // start/finish line
       const lapPos = (l.z + d0) % l.lapLen;

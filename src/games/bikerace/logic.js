@@ -1,7 +1,11 @@
-// Pure Bike Racing logic. Metres / seconds; world y is UP. The rider can never crash: bad landings only wobble.
+// Pure Bike Racing logic. Metres / seconds; world y is UP. A bad (rotated / upside-down) landing is a crash:
+// the rider restarts from the last checkpoint.
 export const RIDE_MS = 90000;
 export const MAX_DT = 50;
 export const SUBSTEP = 8; // ms
+export const CHECKPOINT_EVERY = 120; // m
+export const CRASH_ERR = 0.9; // rad: landing tilt beyond this = crash
+export const MAX_LAUNCH = 9.5; // m/s cap on take-off speed, keeps jumps low and calm
 const G = 24;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
@@ -21,7 +25,7 @@ export class BikeLogic {
     this.ph = [r() * 6.28, r() * 6.28, r() * 6.28];
     this.ramps = [];
     let x = 55;
-    while (x < 1800) { this.ramps.push({ x, len: 6 + r() * 2, h: 2.8 + r() * 1.4 }); x += 70 + r() * 50; }
+    while (x < 1800) { this.ramps.push({ x, len: 6 + r() * 2, h: 1.8 + r() * 1.0 }); x += 70 + r() * 50; }
     this.reset();
   }
 
@@ -46,6 +50,10 @@ export class BikeLogic {
     this.coins = [];
     this.nextCoinX = 25;
     this.slopeGround = 0;
+    this.maxX = 0;
+    this.checkpoint = 0;
+    this.crashes = 0;
+    this.invuln = 0;
   }
 
   /** Terrain height (m, up). Smooth hills + kicker ramps (rise then sudden drop). */
@@ -61,7 +69,7 @@ export class BikeLogic {
 
   setInput(pedal, lean) { this.pedal = clamp(num(pedal), 0, 1); this.lean = clamp(num(lean), 0, 1); }
 
-  get distance() { return Math.max(0, this.x); }
+  get distance() { return Math.max(0, this.maxX); }
   get progress() { return clamp(this.t / this.rideMs, 0, 1); }
   get speedFrac() { return clamp(this.vx / this.maxSpeed, 0, 1.3); }
 
@@ -109,8 +117,8 @@ export class BikeLogic {
       const vyG = slope * this.vx;
       // take off when the ground falls away faster than gravity pulls us
       if (g2 < this.y + vyG * s - 0.5 * G * s * s - 0.02) {
-        this.air = true; this.vy = vyG; this.x = nx; this.y = this.y + vyG * s; this.airRot = 0; this.airT = 0;
-        ev.push({ type: 'jump', power: clamp(vyG, 0, 20) });
+        this.air = true; this.vy = clamp(vyG, -6, MAX_LAUNCH); this.x = nx; this.y = this.y + vyG * s; this.airRot = 0; this.airT = 0;
+        ev.push({ type: 'jump', power: clamp(vyG, 0, MAX_LAUNCH) });
       } else {
         const gb = this.ground(nx - 0.25);
         this.slopeGround = clamp((g2 - gb) / 0.25, -1.6, 1.6);
@@ -125,7 +133,7 @@ export class BikeLogic {
       this.x += this.vx * s;
       this.y += this.vy * s;
       // rotate: lean back = backflips; otherwise the bike levels itself. Capped angular speed.
-      const spin = this.lean * 9;
+      const spin = this.lean * 11;
       let w = spin;
       if (spin === 0) w = -this.angle * 3 * Math.max(0.25, this.flipAssist);
       this.angle = clamp(this.angle + w * s, -60, 60);
@@ -135,6 +143,10 @@ export class BikeLogic {
       if (this.airT > 6000) { this.y = gnd; this.land(gnd, ev); } // safety net
     }
     if (this.wobble > 0) this.wobble = Math.max(0, this.wobble - dtMs);
+    if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - dtMs);
+    if (this.x > this.maxX) this.maxX = this.x;
+    const cp = this.safeCheckpoint(Math.floor(this.maxX / CHECKPOINT_EVERY) * CHECKPOINT_EVERY);
+    if (cp > this.checkpoint) { this.checkpoint = cp; ev.push({ type: 'checkpoint', x: cp }); }
     this.y = clamp(num(this.y), -50, 80);
     this.x = num(this.x);
     // coins
@@ -150,6 +162,26 @@ export class BikeLogic {
     }
   }
 
+  /** Checkpoint x nudged off any ramp so the rider restarts on flat-ish ground. */
+  safeCheckpoint(x) {
+    if (x <= 0) return 0;
+    for (const r of this.ramps) if (x >= r.x - 6 && x <= r.x + r.len + 4) return Math.max(0, r.x - 7);
+    return x;
+  }
+
+  crash(ev) {
+    this.crashes++;
+    const x = this.checkpoint;
+    this.x = x;
+    this.y = this.ground(x);
+    this.slopeGround = clamp((this.ground(x) - this.ground(x - 0.25)) / 0.25, -1.6, 1.6);
+    this.angle = Math.atan(this.slopeGround);
+    this.vx = 3.5; this.vy = 0;
+    this.air = false; this.airRot = 0; this.airT = 0;
+    this.wobble = 0; this.invuln = 1800;
+    ev.push({ type: 'crash', x, count: this.crashes });
+  }
+
   land(gnd, ev) {
     const flips = Math.floor(Math.abs(this.airRot) / (Math.PI * 1.6));
     const slopeAng = Math.atan(this.slopeGround);
@@ -161,7 +193,8 @@ export class BikeLogic {
     this.air = false;
     this.vy = 0;
     this.angle = slopeAng + err; // eased back to slope by ground pitch controller
-    const hard = Math.abs(err) > 0.9;
+    const hard = Math.abs(err) > CRASH_ERR;
+    if (hard && this.invuln <= 0) { this.crash(ev); return; }
     if (hard) { this.wobble = 900; this.vx = Math.max(3, this.vx * 0.8); ev.push({ type: 'wobble' }); this.angle = slopeAng + clamp(err, -0.9, 0.9); }
     if (flips > 0) {
       const pts = flips * 60 * (hard ? 0.5 : 1);

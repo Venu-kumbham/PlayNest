@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CarLogic, TRACK_IDS, COUNTDOWN_MS } from '../src/games/carracing/logic.js';
+import { CarLogic, TRACK_IDS, COUNTDOWN_MS, RAIL_X, BOOST_MS } from '../src/games/carracing/logic.js';
 import manifest from '../src/games/carracing/manifest.js';
 import { mulberry32 } from '../src/lib/rng.js';
 
@@ -8,6 +8,7 @@ function runBot(age, track, seed, skill = 1) {
   let guard = 0;
   while (!g.done && guard++ < 20000) {
     if (skill > 0) g.steerToward(g.aim()); else g.setSteer(0);
+    if (g.boostStock > 0) g.useBoost();
     g.update(16);
   }
   return g;
@@ -49,13 +50,47 @@ describe('CarLogic', () => {
       expect(g.score).toBeGreaterThan(0);
     }
   });
+  it('boost is spent on demand, shows a draining meter, then speed returns to normal', () => {
+    const g = new CarLogic(mulberry32(1), 10, 'meadow');
+    g.t = 0; g.phase = 'race'; g.rivals = []; g.items = [];
+    for (let i = 0; i < 200; i++) g.update(16);
+    const normal = g.speed;
+    expect(g.useBoost()).toBe(false); // none collected
+    g.boostStock = 2;
+    expect(g.useBoost()).toBe(true);
+    expect(g.boostStock).toBe(1);
+    expect(g.useBoost()).toBe(false); // already boosting
+    expect(g.boostFrac).toBe(1);
+    const ev = g.update(16);
+    expect(ev.map((e) => e.type)).toContain('boostuse');
+    for (let i = 0; i < 80; i++) g.update(16);
+    expect(g.speed).toBeGreaterThan(normal * 1.15);
+    expect(g.boostFrac).toBeLessThan(0.7);
+    expect(g.boostFrac).toBeGreaterThan(0);
+    for (let i = 0; i < Math.ceil(BOOST_MS / 16) + 400; i++) g.update(16);
+    expect(g.boostT).toBe(0);
+    expect(g.speed).toBeLessThan(normal * 1.05);
+  });
+  it('guard rails keep the car on the track edge and the shoulder slows it down', () => {
+    const g = new CarLogic(mulberry32(1), 10, 'meadow');
+    g.t = 0; g.phase = 'race'; g.rivals = []; g.items = [];
+    for (let i = 0; i < 150; i++) g.update(16);
+    const fast = g.speed;
+    const evs = [];
+    for (let i = 0; i < 160; i++) { g.setSteer(1); evs.push(...g.update(16)); }
+    expect(g.x).toBeLessThanOrEqual(RAIL_X);
+    expect(g.offroad).toBe(true);
+    expect(g.speed).toBeLessThan(fast * 0.7);
+    expect(evs.some((e) => e.type === 'rail')).toBe(true);
+  });
   it('boost pads speed up, stars count, bumps only nudge', () => {
     const g = new CarLogic(mulberry32(1), 10, 'meadow');
     g.t = 0; g.phase = 'race'; g.speed = 30; g.rivals = [];
     g.items = [{ type: 'boost', z: 2, x: 0, got: false }, { type: 'star', z: 40, x: 0, got: false }];
     const ev = g.update(16);
-    expect(ev.map((e) => e.type)).toContain('boost');
-    expect(g.boostT).toBeGreaterThan(0);
+    expect(ev.map((e) => e.type)).toContain('boostpick');
+    expect(g.boostStock).toBe(1);
+    expect(g.boostT).toBe(0); // collecting does NOT use it
     g.z = 5; g.update(16);
     expect(g.starsGot).toBe(0);
     g.items = [{ type: 'star', z: g.z + 1, x: g.x, got: false }];

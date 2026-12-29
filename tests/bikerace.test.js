@@ -10,7 +10,7 @@ function ride(age, seed, mode) {
   while (!g.done && guard++ < 20000) {
     let lean = 0, pedal = 1;
     if (mode === 'idle') pedal = 0;
-    if (mode === 'tricks' && g.air) lean = g.y - g.ground(g.x) > 1.5 && g.airRot < Math.PI * 2.1 ? 1 : 0;
+    if (mode === 'tricks' && g.air) lean = g.y - g.ground(g.x) > 0.6 && g.airRot < Math.PI * 2.1 ? 1 : 0;
     g.setInput(pedal, lean);
     g.update(16);
   }
@@ -58,15 +58,33 @@ describe('BikeLogic', () => {
     g.coinsGot += 5;
     expect(g.computeScore()).toBe(s + 5);
   });
-  it('bad landing wobbles, resets onto the wheels, still alive', () => {
+  it('bad (rotated) landing crashes and restarts from the last checkpoint', () => {
     const g = new BikeLogic(mulberry32(1), 10);
-    g.air = true; g.angle = 2.5; g.vx = 10;
+    g.maxX = g.x = 300; g.checkpoint = 240; g.invuln = 0;
+    g.air = true; g.angle = 2.5; g.vx = 10; g.y = g.ground(g.x) - 0.1;
+    const ev = [];
+    g.land(g.ground(g.x), ev);
+    expect(ev.some((e) => e.type === 'crash')).toBe(true);
+    expect(g.x).toBe(240);
+    expect(g.air).toBe(false);
+    expect(g.vx).toBeLessThan(5);
+    expect(g.crashes).toBe(1);
+    expect(g.distance).toBe(300); // best distance is kept, only time is lost
+    expect(g.invuln).toBeGreaterThan(0);
+  });
+  it('a tilted landing right after a restart only wobbles (no crash loop)', () => {
+    const g = new BikeLogic(mulberry32(1), 10);
+    g.invuln = 1000; g.air = true; g.angle = 2.5; g.vx = 10;
     const ev = [];
     g.land(g.ground(g.x), ev);
     expect(ev.some((e) => e.type === 'wobble')).toBe(true);
     expect(g.air).toBe(false);
-    expect(g.wobble).toBeGreaterThan(0);
-    expect(g.vx).toBeGreaterThan(2);
+  });
+  it('take-off speed is capped so jumps stay low', () => {
+    const g = new BikeLogic(mulberry32(3), 10);
+    let maxY = -1e9, base = 0;
+    for (let i = 0; i < 6000 && !g.done; i++) { g.setInput(1, 0); g.update(16); if (g.air) maxY = Math.max(maxY, g.y - g.ground(g.x)); }
+    expect(maxY).toBeLessThan(5);
   });
   it('age scaling: young riders are slower, gentler and auto-pedal', () => {
     const a = new BikeLogic(mulberry32(1), 4), b = new BikeLogic(mulberry32(1), 10);
