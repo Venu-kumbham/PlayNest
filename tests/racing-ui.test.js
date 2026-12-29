@@ -11,7 +11,7 @@ for (const id of ['carracing', 'bikerace']) {
     const c = document.createElement('div'); document.body.appendChild(c);
     const inst = (await import(`../src/games/${id}/index.js`)).default.create();
     await inst.init({ host, container: c }); inst.mount();
-    c.querySelectorAll('button')[c.querySelectorAll('button').length - 1].click();
+    [...c.querySelectorAll('button')].filter((b) => !b.hasAttribute('aria-label') && !b.hasAttribute('aria-expanded')).pop().click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     for (let i = 0; i < 9000 && inst.phase !== 'result'; i++) { if (i % 90 === 0) document.dispatchEvent(new KeyboardEvent('keydown', { key: i % 180 ? 'a' : 'd' })); inst.frame(16); }
     console.log(id, inst.phase);

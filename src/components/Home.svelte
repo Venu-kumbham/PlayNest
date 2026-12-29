@@ -22,7 +22,16 @@
   const age = $derived(profile.current?.age ?? 5);
   const ageOk = (g) => age >= g.manifest.minAge && age <= g.manifest.maxAge;
 
+  let query = $state('');
+  const norm = (t) => String(t ?? '').toLowerCase();
+  const haystack = (g) => norm([g.manifest.title, g.manifest.id, g.manifest.category, g.manifest.instructions, g.manifest.keywords?.join(' ')].join(' '));
+  const searching = $derived(query.trim().length > 0);
+
   const list = $derived.by(() => {
+    if (searching) {
+      const words = norm(query).split(/\s+/).filter(Boolean);
+      return games.filter((g) => { const h = haystack(g); return words.every((w) => h.includes(w)); });
+    }
     const favs = profile.current?.favorites ?? [];
     let l = tab === 'favorites' ? games.filter((g) => favs.includes(g.manifest.id)) : tab === 'all' ? games : games.filter(ageOk);
     if (cat !== 'all') l = l.filter((g) => g.manifest.category === cat);
@@ -69,6 +78,13 @@
     </button>
   {/if}
 
+  <div class="searchbar">
+    <span aria-hidden="true">🔍</span>
+    <input type="search" placeholder="Search games…" aria-label="Search games" bind:value={query} />
+    {#if searching}<button class="clearq" aria-label="Clear search" onclick={() => (query = '')}>✕</button>{/if}
+  </div>
+
+  {#if !searching}
   <div class="tabs">
     <button class:active={tab === 'suggested'} onclick={() => (tab = 'suggested')}>✨ For You</button>
     <button class:active={tab === 'all'} onclick={() => (tab = 'all')}>📚 All Games</button>
@@ -79,9 +95,12 @@
       <button class:active={cat === c.id} onclick={() => (cat = c.id)}>{c.label}</button>
     {/each}
   </div>
+  {/if}
 
   {#if list.length === 0}
-    <p class="empty">No games here yet — tap ⭐ on a game to add a favorite!</p>
+    <p class="empty">{searching ? `No games match “${query.trim()}”` : 'No games here yet — tap ⭐ on a game to add a favorite!'}</p>
+  {:else if searching}
+    <p class="empty">{list.length} game{list.length === 1 ? '' : 's'} found</p>
   {/if}
 
   <div class="grid">

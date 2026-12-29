@@ -1,3 +1,4 @@
+import { createTouchpad } from '../../lib/touchpad.js';
 import manifest from './manifest.js';
 import { BikeLogic, starsFor } from './logic.js';
 
@@ -84,6 +85,10 @@ class Game {
     document.addEventListener('keydown', onKey);
     document.addEventListener('keyup', onKeyUp);
     this.cleanups.push(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); });
+
+    this.pad = createTouchpad(root, [{ label: '↺', aria: 'Lean back', key: 'lean' }, { label: '🚴', aria: 'Pedal', key: 'pedal' }], (k, on) => { this.keys[k] = on; });
+    this.pad.setVisible(false);
+    this.cleanups.push(() => this.pad.destroy());
 
     const resize = () => {
       const r = this.root.getBoundingClientRect();
@@ -219,6 +224,8 @@ class Game {
     this.parts.update(dt);
     this.shake.update(dt);
     if (this.hintT > 0) this.hintT -= dt;
+    const showPad = this.phase === 'ride';
+    if (showPad !== this.padShown) { this.padShown = showPad; this.pad?.setVisible(showPad); }
     const l = this.logic;
     if (this.phase === 'ride') {
       const pedal = this.keys.pedal || [...this.ptrs.values()].includes('pedal');

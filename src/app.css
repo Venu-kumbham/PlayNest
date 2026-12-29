@@ -118,3 +118,8 @@ label.fl, .fl-title { color: #555; margin: 18px 0 8px; font-weight: 700; display
 .loading { color: #fff; text-align: center; padding: 40px; font-size: 1.4rem; }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.searchbar { display: flex; align-items: center; gap: 8px; max-width: 460px; margin: 14px auto 0; background: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+.searchbar input { flex: 1; min-width: 0; border: 0; outline: 0; font: 700 1rem system-ui, sans-serif; padding: 8px 4px; background: transparent; color: #444; }
+.searchbar .clearq { border: 0; background: #eee; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: 800; color: #666; }
+.searchbar input::-webkit-search-cancel-button { display: none; }

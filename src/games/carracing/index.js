@@ -1,3 +1,4 @@
+import { createTouchpad } from '../../lib/touchpad.js';
 import manifest from './manifest.js';
 import { CarLogic, TRACKS, TRACK_IDS, starsFor } from './logic.js';
 
@@ -101,6 +102,10 @@ class Game {
     document.addEventListener('keydown', onKey);
     document.addEventListener('keyup', onKeyUp);
     this.cleanups.push(() => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); });
+
+    this.pad = createTouchpad(root, [{ label: '◀', aria: 'Steer left', key: 'l' }, { label: '▶', aria: 'Steer right', key: 'r' }], (k, on) => { this.keys[k] = on; });
+    this.pad.setVisible(false);
+    this.cleanups.push(() => this.pad.destroy());
 
     const resize = () => {
       const r = this.root.getBoundingClientRect();
@@ -333,6 +338,8 @@ class Game {
     this.parts.update(dt);
     this.shake.update(dt);
     if (this.hintT > 0) this.hintT -= dt;
+    const showPad = this.phase === 'countdown' || this.phase === 'race';
+    if (showPad !== this.padShown) { this.padShown = showPad; this.pad?.setVisible(showPad); }
     const l = this.logic;
     if (this.phase === 'countdown' || this.phase === 'race') {
       const kb = (this.keys.r ? 1 : 0) - (this.keys.l ? 1 : 0);
